@@ -18,10 +18,17 @@ jobs:
     name: Higiene, formatação e segredos
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Instalar pre-commit
+        run: python -m pip install --upgrade pre-commit
 
       - name: Executar pre-commit em todos os arquivos
-        uses: pre-commit/action@v3.0.1
+        run: pre-commit run --all-files --show-diff-on-failure
 
       - name: Verificar que não há arquivos .env versionados
         run: |
@@ -34,7 +41,7 @@ jobs:
     name: Validar especificações OpenSpec
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Instalar OpenSpec CLI
         run: curl -fsSL https://openspec.dev/cli/install.sh | sh
