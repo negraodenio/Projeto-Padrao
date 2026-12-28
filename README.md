@@ -17,7 +17,7 @@ Modelo inicial de projeto com **OpenSpec** (desenvolvimento orientado a especifi
 
 1. Abra um novo terminal para garantir que `openspec` está no PATH.
 2. Reinicie sua IDE/agente de IA para carregar as skills do projeto.
-3. Faça o init do repositório quando o Git estiver disponível: `git init -b main`.
+3. O repositório já vem inicializado na branch `main` com `origin` configurado; se for usar como base de outro projeto, remova `.git/` e rode `git init -b main` no novo diretório.
 4. Inicie sua primeira mudança com um agente de IA:
 
    ```text
