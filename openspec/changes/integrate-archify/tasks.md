@@ -24,7 +24,7 @@
 ## 5. Verificação final e publicação
 
 - [x] 5.1 Executar `openspec validate --all --strict` e `pre-commit run --all-files` no repositório e confirmar que ambos passam sem alterações pendentes.
-- [ ] 5.2 Revisar o diff, commitar com Conventional Commit, fazer push para `origin/main` e confirmar que os workflows de CI e Segurança concluem com sucesso no GitHub.
+- [x] 5.2 Revisar o diff, commitar com Conventional Commit, fazer push para `origin/main` e confirmar que os workflows de CI e Segurança concluem com sucesso no GitHub.
 
 ## Workflow follow-up
 
