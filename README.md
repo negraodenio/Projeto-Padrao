@@ -13,6 +13,44 @@ Modelo inicial de projeto com **OpenSpec** (desenvolvimento orientado a especifi
 - **Estrutura OpenSpec**: `openspec/config.yaml`, `openspec/specs/` (comportamento atual) e `openspec/changes/` (mudanças planejadas).
 - **Base de boas práticas**: documentação, padrões de código, segurança, testes, CI e hooks.
 
+## Usar em todos os projetos (padrão obrigatório)
+
+Este repositório é o **padrão oficial** para todos os projetos do `@negraodenio`. A configuração global da máquina já aplica parte do padrão automaticamente:
+
+- **OpenSpec CLI** no PATH + **skills globais** em `~/.agents/skills` (OpenCode, Claude Code, Codex, Cursor, Copilot e Gemini).
+- **Regra global do OpenCode** em `~/.config/opencode/AGENTS.md`: toda sessão, em qualquer projeto, segue este padrão (fluxo OpenSpec obrigatório, segurança, testes, Conventional Commits etc.).
+
+### Projeto novo
+
+1. No GitHub, ative **Settings → Template repository** neste repositório.
+2. Em qualquer novo repositório, use **Use this template → Create a new repository**.
+3. Clone o novo repositório normalmente e comece pela primeira change com `/openspec-propose "..."`.
+
+### Projeto existente (adoção incremental)
+
+O script `scripts/adopt-standard.ps1` copia para o projeto apenas os arquivos de padrão que ainda **não existem** (nunca sobrescreve nada) e cria `openspec/config.yaml` com as regras padrão (sem `skillsScope: project`, pois as skills são globais):
+
+```powershell
+git clone https://github.com/negraodenio/Projeto-Padrao.git "$env:TEMP\projeto-padrao"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\projeto-padrao\scripts\adopt-standard.ps1" "C:\caminho\do\seu-projeto"
+Remove-Item -Recurse -Force "$env:TEMP\projeto-padrao"
+```
+
+Depois revise os arquivos copiados, rode `openspec validate --all --strict` e faça commit. O que o script faz:
+
+- Copia `AGENTS.md`, `docs/`, `.editorconfig`, `.gitattributes`, `.env.example`, `.pre-commit-config.yaml` e `.github/` (workflows, templates, CODEOWNERS, Dependabot) se ausentes.
+- Copia `.gitignore` apenas se o projeto não tiver um.
+- Cria a estrutura `openspec/` (specs, changes, archive) com o `config.yaml` padrão se ainda não existir.
+- Não mexe em `README.md`, `LICENSE`, `CONTRIBUTING.md` e `SECURITY.md` do projeto existente (adapte-os manualmente se necessário).
+
+### Ferramentas de IA suportadas
+
+As skills globais cobrem as principais ferramentas. Para adicionar outra ferramenta globalmente:
+
+```powershell
+openspec init --scope global --tools <id>   # ids: openspec init --help
+```
+
 ## Começando
 
 1. Abra um novo terminal para garantir que `openspec` está no PATH.
@@ -69,6 +107,8 @@ Regras de redação dos artefatos ficam em `openspec/config.yaml`; consulte `.ag
 ├── .pre-commit-config.yaml   # hooks locais de higiene e segurança
 ├── .github/                  # CI, templates de issue/PR, CODEOWNERS, Dependabot
 ├── docs/                     # padrões, testes, arquitetura, revisão, releases, ADRs
+├── scripts/
+│   └── adopt-standard.ps1    # aplica este padrão a projetos existentes (sem sobrescrever)
 ├── openspec/                 # specs, mudanças e configuração do OpenSpec
 └── .agents/skills/           # skills do OpenSpec (também linkadas às ferramentas)
 ```

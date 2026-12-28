@@ -10,3 +10,5 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - OpenSpec CLI 2.4.2 com integração para todas as ferramentas suportadas e 7 skills de workflow no projeto.
 - Base de boas práticas: `AGENTS.md`, guia de contribuição, código de conduta, política de segurança, padrões de código, estratégia de testes, arquitetura/ADRs, checklist de revisão e releases.
 - Configuração universal de editor (`.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example`), hooks `pre-commit` e pipelines de CI/segurança.
+- Script `scripts/adopt-standard.ps1` para aplicar o padrão a projetos existentes sem sobrescrever arquivos.
+- Padrão global da máquina: skills OpenSpec em `~/.agents/skills` e regra global do OpenCode em `~/.config/opencode/AGENTS.md`.
