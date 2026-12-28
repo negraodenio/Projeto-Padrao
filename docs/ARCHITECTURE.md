@@ -1,0 +1,30 @@
+# Arquitetura e Decisões
+
+## Princípios
+
+1. **Separação de responsabilidades**: agrupe código que muda pelo mesmo motivo; isole regras de negócio de infraestrutura.
+2. **Dependências unidirecionais**: dependências apontam para dentro (camadas estáveis), nunca em ciclos.
+3. **Contratos explícitos**: interfaces entre módulos/serviços são documentadas e versionadas.
+4. **Falhas isoladas**: um componente degradado não derruba o sistema inteiro; times out, retries e circuit breakers onde faz sentido.
+5. **Observabilidade**: logs estruturados, métricas e tracing suffices para diagnosticar incidentes sem expor dados sensíveis.
+6. **Portabilidade**: evite acoplamento desnecessário a um fornecedor específico; mantenha pontos de integração isolados.
+7. **Segurança por design**: menor privilégio, defesa em profundidade e validação de confiança nas fronteiras.
+
+## Documento de decisão (ADR)
+
+Decisões arquiteturais com impacto duradouro (escolha de stack, persistência, autenticação, mensageria, limits de confiança) devem ser registradas em `docs/adr/` usando `0000-template.md`, com número sequencial e status:
+
+- `Proposta` — em discussão
+- `Aceita` — aprovada e em vigor
+- `Rejeitada` — descartada, com motivo
+- `Supersedida por ADR-XXXX` — substituída posteriormente
+
+ADRs são imutáveis após aceitos: para mudar uma decisão, crie um novo ADR que a supere.
+
+## Relação com o OpenSpec
+
+- `openspec/changes/<nome>/design.md` descreve o **design da mudança** (escopo limitado, antes da implementação).
+- `openspec/specs/` descreve o **comportamento atual** do sistema, atualizado no arquivamento.
+- `docs/adr/` guarda **decisões estruturais de longo prazo** e suas alternativas consideradas.
+
+Quando uma mudança gerar uma decisão duradoura, crie o ADR na mesma change e referencie-o no design.

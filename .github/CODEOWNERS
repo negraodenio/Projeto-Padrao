@@ -1,0 +1,9 @@
+# Donos padrão para revisão obrigatória.
+# Substitua @org/team pelos times responsáveis antes de publicar o repositório.
+
+* @negraodenio
+
+# Regras específicas (exemplos)
+# /docs/ @docs-team
+# /openspec/ @architecture-team
+# /.github/ @platform-team

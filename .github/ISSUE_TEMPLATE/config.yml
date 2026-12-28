@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/negraodenio
+    about: Não abra issues públicas para vulnerabilidades; use o relato privado de vulnerabilidades do repositório (Security → Report a vulnerability) ou contate @negraodenio privadamente, conforme SECURITY.md.

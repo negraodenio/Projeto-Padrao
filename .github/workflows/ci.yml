@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Menor privilégio por padrão
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Higiene, formatação e segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Executar pre-commit em todos os arquivos
+        uses: pre-commit/action@v3.0.1
+
+      - name: Verificar que não há arquivos .env versionados
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "ERRO: arquivo .env versionado detectado" >&2
+            exit 1
+          fi
+
+  openspec:
+    name: Validar especificações OpenSpec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar OpenSpec CLI
+        run: curl -fsSL https://openspec.dev/cli/install.sh | sh
+
+      - name: Validar changes e specs
+        run: ~/.local/bin/openspec validate --all --strict
+
+  # TODO: adicionar jobs específicos da stack assim que ela for definida:
+  #   - instalar dependências (lockfile)
+  #   - lint / format check
+  #   - typecheck / build
+  #   - testes unitários, de integração e cobertura

@@ -1,0 +1,9 @@
+# Architecture Decision Records (ADRs)
+
+Registros de decisões arquiteturais com impacto de longo prazo.
+
+- Use `0000-template.md` para criar um novo ADR com número sequencial (`0001-...`, `0002-...`).
+- Status possíveis: `Proposta`, `Aceita`, `Rejeitada`, `Supersedida por ADR-XXXX`.
+- ADRs aceitos não são editados: para revertê-los ou atualizá-los, crie um novo ADR.
+
+Consulte `docs/ARCHITECTURE.md` para os princípios que orientam estas decisões.

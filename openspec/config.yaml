@@ -1,0 +1,60 @@
+schema: spec-driven
+skillsScope: project
+
+# Restrições injetadas em todos os artefatos, apply e archive.
+context: |
+  Escreva artefatos e documentação em português do Brasil; termos técnicos consagrados podem permanecer em inglês.
+  Considere segurança (validação de entradas, segredos, menor privilégio), privacidade e testes em toda mudança.
+  Decisões arquiteturais duradouras devem ser registradas como ADR em docs/adr/.
+
+# Regras adicionais por artefato do schema spec-driven.
+rules:
+  proposal:
+    - Declare explicitamente o escopo e o que está fora dele.
+    - Explique o problema e o valor sem antecipar detalhes de implementação.
+    - Marque mudanças incompatíveis com **BREAKING**.
+  specs:
+    - Descreva comportamento observável, nunca nomes internos de código ou bibliotecas.
+    - Escreva requisitos normativos com SHALL/MUST e cenários WHEN/THEN testáveis.
+    - Cubra caminhos de sucesso, limites e falhas; mantenha cada descrição de requisito concisa.
+  design:
+    - Justifique as decisões técnicas e registre alternativas consideradas e trade-offs.
+    - Aponte impactos de segurança, privacidade, migração, rollback e testes.
+  tasks:
+    - Crie tarefas pequenas, ordenadas por dependência e com critério de verificação explícito.
+    - Inclua testes e documentação em cada grupo de trabalho que os exija, não apenas no final.
+
+# Orientações para as fases de implementação e arquivamento.
+operations:
+  apply:
+    guidance:
+      - Siga docs/STANDARDS.md, docs/TESTING.md e .editorconfig.
+      - Não altere openspec/specs/ diretamente; a atualização ocorre no arquivamento.
+      - Execute as verificações disponíveis e relate resultados reais ao concluir.
+  archive:
+    guidance:
+      - Resuma o entregue, os critérios validados e os arquivos alterados antes de finalizar.
+
+# Ações reutilizáveis em pontos do ciclo de vida.
+lifecycle:
+  actions:
+    quality-gates:
+      title: Verificar portões de qualidade
+      description: Confere validação OpenSpec, higiene, testes e ausência de segredos antes de concluir.
+      instructions: |
+        Verifique o estado da mudança com `openspec validate --all --strict` e execute as verificações
+        disponíveis na stack (testes, lint, formatação). Confira que não há segredos ou arquivos .env
+        no diff e que a documentação afetada foi atualizada. Reporte falhas sem silenciá-las.
+    review-checklist:
+      title: Conferir Definition of Done antes de arquivar
+      description: Revisa docs/REVIEW_CHECKLIST.md e confirma que os critérios de aceitação foram atendidos.
+      instructions: |
+        Leia docs/REVIEW_CHECKLIST.md e confirme que testes, documentação, ADRs (quando aplicáveis),
+        commits convencionais e revisão foram concluídos antes de arquivar a change.
+  triggers:
+    - on: change.apply.completed
+      action: quality-gates
+      mode: suggest
+    - on: change.archive.before
+      action: review-checklist
+      mode: suggest
