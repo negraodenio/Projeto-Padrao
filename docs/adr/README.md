@@ -9,5 +9,6 @@ Registros de decisões arquiteturais com impacto de longo prazo.
 ## Índice
 
 - [ADR-0001: Archify como padrão para documentação visual e diagramas](0001-archify-para-documentacao.md) — Aceita
+- [ADR-0002: Verificação unificada antes do push e validação local de commits](0002-verificacao-antes-do-push.md) — Aceita
 
 Consulte `docs/ARCHITECTURE.md` para os princípios que orientam estas decisões.

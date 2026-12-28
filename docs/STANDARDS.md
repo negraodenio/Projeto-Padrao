@@ -65,6 +65,12 @@ Evite abreviações obscuras (`usr`, `calcTmp`) e nomes genéricos (`data`, `inf
 - Especificações de comportamento vivem em `openspec/specs/` e são atualizadas via `openspec-archive-change`.
 - Diagramas de arquitetura, fluxos e modelos são produzidos com **Archify** (skill `archify`) e versionados em `docs/diagrams/` como JSON fonte + HTML validado (`meta.locale: "pt-BR"`), referenciados na documentação afetada; Mermaid escrito à mão não é o padrão. Veja `docs/diagrams/README.md` e o ADR-0001.
 
+## Qualidade, commits e entrega
+
+- Todo projeto deve declarar seus comandos de teste (detectados automaticamente ou em `verify.config.json`) e executar `node scripts/verify.mjs` antes do push; o hook `pre-push` repete a verificação.
+- Commits seguem Conventional Commits e são validados pelo hook `commit-msg`; não use `--no-verify` sem justificativa explícita.
+- Antes de iniciar um projeto ou frente nova, faça as perguntas de `docs/PROJECT_KICKOFF.md` e registre premissas e perguntas em aberto.
+
 ## Versionamento e dependências
 
 - SemVer para APIs e pacotes (`docs/RELEASING.md`).

@@ -49,8 +49,24 @@ jobs:
       - name: Validar changes e specs
         run: ~/.local/bin/openspec validate --all --strict
 
+  verify:
+    name: Testes e verificações locais
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Instalar OpenSpec CLI
+        run: curl -fsSL https://openspec.dev/cli/install.sh | sh
+
+      - name: Executar verificações (OpenSpec, testes e .env)
+        run: node scripts/verify.mjs
+
   # TODO: adicionar jobs específicos da stack assim que ela for definida:
   #   - instalar dependências (lockfile)
   #   - lint / format check
   #   - typecheck / build
-  #   - testes unitários, de integração e cobertura
+  #   - cobertura e testes de integração/E2E específicos

@@ -6,7 +6,7 @@ Instruções para agentes de IA que trabalham neste repositório. Este arquivo �
 
 Este projeto usa **OpenSpec** (`openspec/config.yaml`). Para qualquer mudança de comportamento, funcionalidade ou arquitetura:
 
-1. Use a skill `openspec-explore` se o requisito estiver ambíguo.
+1. No início do projeto ou de uma frente sem contexto registrado, use `docs/PROJECT_KICKOFF.md` para fazer perguntas pertinentes e registre respostas, premissas e perguntas em aberto; **nunca invente requisitos**. Use a skill `openspec-explore` se o requisito continuar ambíguo.
 2. Use `openspec-propose` para criar `openspec/changes/<nome>/` com proposal, specs delta, design e tasks.
 3. Aguarde a revisão/aprovação do plano antes de escrever código.
 4. Use `openspec-apply-change` para implementar as tarefas.
@@ -22,6 +22,8 @@ Alterações triviais (typos, formatação, correção óbvia sem mudança de co
 - **Nunca** executar comandos privilegiados ou editar arquivos de perfil do shell sem confirmação explícita do usuário.
 - **Nunca** commitar segredos, tokens, chaves ou arquivos `.env`.
 - Não alterar `openspec/specs/` diretamente: o fluxo de arquivamento é a fonte de verdade.
+- **Testes antes do push:** execute `node scripts/verify.mjs` (ou garanta que o hook `pre-push` passou) antes de qualquer `git push`; nunca faça push com falha e não use `--no-verify` sem justificativa explícita.
+- Commits devem passar pelo hook `commit-msg` (Conventional Commits) e pelo hook `pre-commit`.
 - Ao concluir, relatar exatamente o que foi criado/modificado, os comandos de verificação executados e o resultado real.
 
 ## Padrões de código e qualidade
@@ -43,11 +45,14 @@ Alterações triviais (typos, formatação, correção óbvia sem mudança de co
 | Arquivo | Conteúdo |
 | --- | --- |
 | `CONTRIBUTING.md` | Fluxo de contribuição, commits e PRs |
+| `docs/PROJECT_KICKOFF.md` | Perguntas e checklist de início de projeto |
 | `docs/STANDARDS.md` | Padrões de código e nomenclatura |
-| `docs/TESTING.md` | Estratégia de testes |
+| `docs/TESTING.md` | Estratégia de testes e verificação antes do push |
 | `docs/REVIEW_CHECKLIST.md` | Checklist de revisão e Definition of Done |
 | `docs/ARCHITECTURE.md` | Princípios arquiteturais e ADRs |
 | `docs/diagrams/README.md` | Convenção de diagramas com Archify |
 | `docs/adr/0001-archify-para-documentacao.md` | ADR de adoção do Archify |
+| `docs/adr/0002-verificacao-antes-do-push.md` | ADR da verificação unificada antes do push |
+| `scripts/verify.mjs` | Verificação local/CI (OpenSpec, testes e `.env`) |
 | `docs/RELEASING.md` | Versionamento SemVer e release |
 | `SECURITY.md` | Política de segurança |

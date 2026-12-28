@@ -85,3 +85,7 @@ openspec/.cache/
 
 # --- Archify: sessões e ledgers locais podem conter trechos de código ---
 .archify/
+# Recibos locais de entrega/finalização (o HTML e o fonte .archify.md são versionados)
+docs/diagrams/*.delivery.json
+docs/diagrams/*.finalize.json
+docs/diagrams/*.finalize-summary.json

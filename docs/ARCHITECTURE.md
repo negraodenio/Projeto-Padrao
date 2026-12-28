@@ -32,8 +32,15 @@ Quando uma mudança gerar uma decisão duradoura, crie o ADR na mesma change e r
 ## Documentação visual com Archify
 
 - Diagramas de arquitetura, workflow, sequência, data flow, ciclo de vida, ERD, classes, árvore, timeline e waterfall são produzidos com a skill **Archify** (`archify`), conforme o ADR-0001.
-- Os artefatos ficam em `docs/diagrams/` como **JSON fonte + HTML autocontido** (`<nome>.<tipo>.json` + `<nome>.html`), com `meta.locale: "pt-BR"`, e são referenciados na documentação afetada.
+- Os artefatos ficam em `docs/diagrams/` como **JSON fonte + HTML autocontido** (`<nome>.<tipo>.json` + `<nome>.html`), com `meta.locale: "pt-BR"`, e são referenciados na documentação afetada. Páginas explicativas (Explainer) usam `<nome>.archify.md` + `<nome>.html`.
 - Mermaid escrito à mão não é usado para diagramas de documentação.
 - Para diagnóstico de acoplamento, ciclos e hotspots, use o **Code Analysis** da skill `archify`.
 - `.archify/` (sessões e ledgers locais, que podem conter trechos de código) nunca é versionado.
-- Consulte `docs/diagrams/README.md` para a convenção e os comandos.
+- Consulte `docs/diagrams/README.md` para a convenção e os comandos. A visão geral da stack está em `docs/diagrams/stack-padrao.html`.
+
+## Verificação antes do push
+
+- `scripts/verify.mjs` é o ponto único de verificação local e de CI: valida OpenSpec, executa os testes configurados/detectados e bloqueia `.env` rastreado pelo Git (ADR-0002).
+- `.pre-commit-config.yaml` define os hooks `pre-commit` (higiene), `pre-push` (`verify.mjs`) e `commit-msg` (`scripts/check-commit-msg.mjs`), instalados com `pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`.
+- A CI executa o mesmo `node scripts/verify.mjs` no job `verify`, garantindo que o portão local e o remoto sejam idênticos.
+- `docs/PROJECT_KICKOFF.md` define as perguntas e o checklist de início de projeto; `scripts/adopt-standard.ps1` propaga guia, scripts, hooks e CI para projetos existentes sem sobrescrever arquivos.

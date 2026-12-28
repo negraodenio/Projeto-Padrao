@@ -1,23 +1,57 @@
-# Hooks locais de higiene e segurança.
-# Instalação: pip install pre-commit && pre-commit install
+# Hooks locais de higiene, verificação antes do push e Conventional Commits.
+# Requer Python (pre-commit) e Node.js 18+ (Archify e scripts/verify.mjs).
+# Instalação: pre-commit install (instala pre-commit, pre-push e commit-msg por padrão)
 # Execução manual: pre-commit run --all-files
+# Estágios específicos: pre-commit run --hook-stage pre-push --all-files
 
 default_language_version:
   python: python3
+
+# "pre-commit install" já instala os três estágios usados pelo padrão.
+default_install_hook_types: [pre-commit, pre-push, commit-msg]
+
+# HTMLs autocontidos gerados pelo Archify são artefatos validados (>1 MB por
+# embutir os assets): não reformatar nem checar como arquivo comum.
+exclude: ^docs/diagrams/.*\.html$
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
+        stages: [pre-commit]
       - id: end-of-file-fixer
+        stages: [pre-commit]
       - id: check-yaml
+        stages: [pre-commit]
       - id: check-json
+        stages: [pre-commit]
       - id: check-toml
+        stages: [pre-commit]
       - id: check-merge-conflict
+        stages: [pre-commit]
       - id: check-added-large-files
         args: ['--maxkb=1024']
+        stages: [pre-commit]
       - id: detect-private-key
+        stages: [pre-commit]
       - id: mixed-line-ending
         args: ['--fix=lf']
+        stages: [pre-commit]
       - id: check-executables-have-shebangs
+        stages: [pre-commit]
+
+  - repo: local
+    hooks:
+      - id: commit-msg-conventional
+        name: Validar Conventional Commits
+        entry: node scripts/check-commit-msg.mjs
+        language: system
+        stages: [commit-msg]
+      - id: verify-before-push
+        name: Verificar antes do push (OpenSpec, testes e .env)
+        entry: node scripts/verify.mjs
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

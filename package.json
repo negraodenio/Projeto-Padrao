@@ -1,0 +1,14 @@
+{
+  "name": "projeto-padrao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Template oficial de projetos com OpenSpec, Archify e boas praticas de engenharia.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test scripts/tests/verify.test.mjs scripts/tests/check-commit-msg.test.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

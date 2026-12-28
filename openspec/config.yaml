@@ -6,7 +6,9 @@ context: |
   Escreva artefatos e documentação em português do Brasil; termos técnicos consagrados podem permanecer em inglês.
   Considere segurança (validação de entradas, segredos, menor privilégio), privacidade e testes em toda mudança.
   Decisões arquiteturais duradouras devem ser registradas como ADR em docs/adr/.
-  Diagramas de documentação devem ser produzidos com a skill Archify e versionados em docs/diagrams/ (JSON fonte + HTML, locale pt-BR).
+  Diagramas e páginas explicativas de documentação devem ser produzidos com a skill Archify e versionados em docs/diagrams/ (fonte JSON ou .archify.md + HTML, locale pt-BR).
+  No início do projeto ou de uma frente sem contexto, faça as perguntas de docs/PROJECT_KICKOFF.md e registre respostas, premissas e perguntas em aberto; nunca invente requisitos.
+  Antes de concluir ou fazer push, execute node scripts/verify.mjs (OpenSpec, testes e .env).
 
 # Regras adicionais por artefato do schema spec-driven.
 rules:
@@ -14,6 +16,8 @@ rules:
     - Declare explicitamente o escopo e o que está fora dele.
     - Explique o problema e o valor sem antecipar detalhes de implementação.
     - Marque mudanças incompatíveis com **BREAKING**.
+    - Liste premissas, decisões em aberto e perguntas não respondidas; não invente requisitos.
+    - Em projetos novos ou frentes sem contexto, baseie-se nas perguntas de docs/PROJECT_KICKOFF.md.
   specs:
     - Descreva comportamento observável, nunca nomes internos de código ou bibliotecas.
     - Escreva requisitos normativos com SHALL/MUST e cenários WHEN/THEN testáveis.
@@ -43,9 +47,9 @@ lifecycle:
       title: Verificar portões de qualidade
       description: Confere validação OpenSpec, higiene, testes e ausência de segredos antes de concluir.
       instructions: |
-        Verifique o estado da mudança com `openspec validate --all --strict` e execute as verificações
-        disponíveis na stack (testes, lint, formatação). Confira que não há segredos ou arquivos .env
-        no diff e que a documentação afetada foi atualizada. Reporte falhas sem silenciá-las.
+        Verifique o estado da mudança com `openspec validate --all --strict`, execute `node scripts/verify.mjs`
+        e as verificações disponíveis na stack (testes, lint, formatação). Confira que não há segredos ou
+        arquivos .env no diff e que a documentação afetada foi atualizada. Reporte falhas sem silenciá-las.
     review-checklist:
       title: Conferir Definition of Done antes de arquivar
       description: Revisa docs/REVIEW_CHECKLIST.md e confirma que os critérios de aceitação foram atendidos.

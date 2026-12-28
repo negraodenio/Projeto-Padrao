@@ -4,16 +4,17 @@
 
 Uma mudança só é considerada concluída quando:
 
+- [ ] Em projetos novos ou frentes sem contexto, as perguntas de `docs/PROJECT_KICKOFF.md` foram feitas e as respostas, premissas e perguntas em aberto estão registradas na proposal/design.
 - [ ] O comportamento está especificado em `openspec/changes/<nome>/` e a change foi revisada antes da implementação.
 - [ ] O código segue `docs/STANDARDS.md` e `.editorconfig`.
 - [ ] Testes cobrem os critérios de aceitação e passam localmente e na CI.
-- [ ] `openspec validate --all --strict` passa.
+- [ ] `node scripts/verify.mjs` passa antes do push (hook `pre-push`); `openspec validate --all --strict` passa.
 - [ ] Documentação afetada (README, docs, `.env.example`) foi atualizada.
-- [ ] Diagramas afetados foram gerados ou atualizados com Archify em `docs/diagrams/` (JSON fonte + HTML) e referenciados na documentação.
+- [ ] Diagramas e páginas explicativas afetados foram gerados ou atualizados com Archify em `docs/diagrams/` (fonte + HTML) e referenciados na documentação.
 - [ ] ADR foi criado quando houve decisão arquitetural relevante.
 - [ ] Não há segredos, tokens, dados pessoais ou arquivos temporários no diff.
-- [ ] Commits seguem Conventional Commits e o histórico está legível.
-- [ ] PR revisado por pelo menos uma pessoa (quando aplicável) e CI verde.
+- [ ] Commits seguem Conventional Commits (validados pelo hook `commit-msg`) e o histórico está legível.
+- [ ] PR revisado por pelo menos uma pessoa (quando aplicável) e CI verde (incluindo o job `verify`).
 - [ ] Change arquivada com `openspec-archive-change`, atualizando `openspec/specs/`.
 
 ## Revisão de código — o que checar
@@ -39,6 +40,7 @@ Uma mudança só é considerada concluída quando:
 
 **Testes e operação**
 - [ ] Testes determinísticos, legíveis e focados em comportamento.
+- [ ] Comandos de teste declarados/detectados corretamente; nenhum push com o hook `pre-push` falhando ou ignorado sem justificativa.
 - [ ] Logs e erros úteis para diagnóstico, sem ruído excessivo.
 - [ ] Configuração e migrações (se houver) são reproduzíveis e reversíveis.
 

@@ -13,3 +13,6 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Script `scripts/adopt-standard.ps1` para aplicar o padrão a projetos existentes sem sobrescrever arquivos.
 - Padrão global da máquina: skills OpenSpec em `~/.agents/skills` e regra global do OpenCode em `~/.config/opencode/AGENTS.md`.
 - Archify 3.5.0 adotado como padrão de documentação visual: Node.js LTS 26.15.1, skills globais `archify`/`archify-pr`, convenção em `docs/diagrams/` (JSON fonte + HTML) e ADR-0001.
+- Guia de kickoff `docs/PROJECT_KICKOFF.md` com perguntas pertinentes ao início do projeto, registro de premissas e checklist de arranque; regra replicada no `AGENTS.md`, na regra global do OpenCode e em `openspec/config.yaml`.
+- Verificação antes do push: `scripts/verify.mjs` (OpenSpec + testes detectados/`verify.config.json` + `.env` rastreado), hooks `pre-push` e `commit-msg` (Conventional Commits via `scripts/check-commit-msg.mjs`), job `verify` na CI e testes com `node:test` (`npm test`), conforme ADR-0002.
+- Página explicativa da stack em Archify: `docs/diagrams/stack-padrao.html` (fonte `docs/diagrams/stack-padrao.archify.md`) e convenção de Explainers em `docs/diagrams/README.md`.

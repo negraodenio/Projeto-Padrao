@@ -11,7 +11,8 @@ Modelo inicial de projeto com **OpenSpec** (desenvolvimento orientado a especifi
 - **OpenSpec CLI 2.4.2** (`openspec --version`) — instalado em `%LOCALAPPDATA%\Programs\openspec` e adicionado ao PATH do usuário.
 - **Integrações com todas as ferramentas de IA suportadas** (`openspec init --tools all --scope project`): 7 skills em `.agents/skills/` e links/cópias nas pastas de cada ferramenta (`.claude/`, `.codex/`, `.cursor/`, `.github/`, `opencode` etc.).
 - **Estrutura OpenSpec**: `openspec/config.yaml`, `openspec/specs/` (comportamento atual) e `openspec/changes/` (mudanças planejadas).
-- **Node.js LTS 26.15.1 + Archify 3.5.0** — Node em `%LOCALAPPDATA%\Programs\nodejs`; skills `archify` e `archify-pr` globais em `~/.agents/skills` (cópia em `~/.claude/skills`) para OpenCode, Claude Code, Codex, Cursor e GitHub Copilot; convenção de diagramas em `docs/diagrams/README.md`.
+- **Node.js LTS 26.15.1 + Archify 3.5.0** — Node em `%LOCALAPPDATA%\Programs\nodejs`; skills `archify` e `archify-pr` globais em `~/.agents/skills` (cópia em `~/.claude/skills`) para OpenCode, Claude Code, Codex, Cursor e GitHub Copilot; convenção de diagramas e páginas explicativas em `docs/diagrams/README.md`.
+- **Kickoff e qualidade antes do push**: guia `docs/PROJECT_KICKOFF.md` com perguntas de início de projeto; `scripts/verify.mjs` executado no hook `pre-push` e no job `verify` da CI; `scripts/check-commit-msg.mjs` validando Conventional Commits; testes dos scripts via `npm test`.
 - **Base de boas práticas**: documentação, padrões de código, segurança, testes, CI e hooks.
 
 ## Usar em todos os projetos (padrão obrigatório)
@@ -26,7 +27,8 @@ Este repositório é o **padrão oficial** para todos os projetos do `@negraoden
 
 1. No GitHub, ative **Settings → Template repository** neste repositório.
 2. Em qualquer novo repositório, use **Use this template → Create a new repository**.
-3. Clone o novo repositório normalmente e comece pela primeira change com `/openspec-propose "..."`.
+3. Clone o novo repositório, instale os hooks locais (`pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`) e rode `node scripts/verify.mjs`.
+4. Responda às perguntas de `docs/PROJECT_KICKOFF.md` (o agente deve conduzi-las) e só então comece pela primeira change com `/openspec-propose "..."`.
 
 ### Projeto existente (adoção incremental)
 
@@ -38,12 +40,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\projeto-padrao\sc
 Remove-Item -Recurse -Force "$env:TEMP\projeto-padrao"
 ```
 
-Depois revise os arquivos copiados, rode `openspec validate --all --strict` e faça commit. O que o script faz:
+Depois revise os arquivos copiados, instale os hooks locais (`pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`), rode `node scripts/verify.mjs` e faça commit. O que o script faz:
 
-- Copia `AGENTS.md`, `docs/`, `.editorconfig`, `.gitattributes`, `.env.example`, `.pre-commit-config.yaml` e `.github/` (workflows, templates, CODEOWNERS, Dependabot) se ausentes.
+- Copia `AGENTS.md`, `docs/` (incluindo `PROJECT_KICKOFF.md` e `diagrams/README.md`), `scripts/verify.mjs`, `scripts/check-commit-msg.mjs`, `.editorconfig`, `.gitattributes`, `.env.example`, `.pre-commit-config.yaml` e `.github/` (workflows, templates, CODEOWNERS, Dependabot) se ausentes.
 - Copia `.gitignore` apenas se o projeto não tiver um.
 - Cria a estrutura `openspec/` (specs, changes, archive) com o `config.yaml` padrão se ainda não existir.
 - Não mexe em `README.md`, `LICENSE`, `CONTRIBUTING.md` e `SECURITY.md` do projeto existente (adapte-os manualmente se necessário).
+- Não copia `package.json`; projetos de outras stacks declaram seus testes em `verify.config.json` (ver `docs/TESTING.md`).
 
 ### Ferramentas de IA suportadas
 
@@ -64,7 +67,15 @@ npx -y skills@latest add https://archify.si --skill archify --skill archify-pr -
 1. Abra um novo terminal para garantir que `openspec` está no PATH.
 2. Reinicie sua IDE/agente de IA para carregar as skills do projeto.
 3. O repositório já vem inicializado na branch `main` com `origin` configurado; se for usar como base de outro projeto, remova `.git/` e rode `git init -b main` no novo diretório.
-4. Inicie sua primeira mudança com um agente de IA:
+4. Instale os hooks locais e confira o ambiente (requer Python + `pre-commit` e Node.js 18+):
+
+   ```powershell
+   pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
+   node scripts/verify.mjs
+   ```
+
+5. Responda às perguntas de [`docs/PROJECT_KICKOFF.md`](docs/PROJECT_KICKOFF.md) para registrar contexto, premissas e perguntas em aberto.
+6. Inicie sua primeira mudança com um agente de IA:
 
    ```text
    /openspec-propose "descreva o que você quer construir"
@@ -85,6 +96,8 @@ explore (opcional) → propose → apply → verify (opcional) → archive
 | Implementar | `openspec-apply-change` | Executa as tarefas da mudança conforme o plano aprovado |
 | Verificar | `openspec-verify-change` | Confere a implementação contra a mudança antes de arquivar |
 | Arquivar | `openspec-archive-change` | Atualiza `openspec/specs/` e move a mudança para `changes/archive/` |
+
+Antes da primeira proposta de um projeto novo (ou de uma frente sem contexto), responda às perguntas de [`docs/PROJECT_KICKOFF.md`](docs/PROJECT_KICKOFF.md); o agente registra respostas, premissas e perguntas em aberto na proposta/design e nunca inventa requisitos.
 
 Comandos úteis:
 
@@ -114,7 +127,15 @@ Para diagnóstico de acoplamento, ciclos e hotspots:
 Use archify Code Analysis on this repository: show module coupling, dependency cycles and hotspots.
 ```
 
-Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](docs/diagrams/README.md).
+Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](docs/diagrams/README.md). A visão geral da stack está na página explicativa [`docs/diagrams/stack-padrao.html`](docs/diagrams/stack-padrao.html) (fonte em [`docs/diagrams/stack-padrao.archify.md`](docs/diagrams/stack-padrao.archify.md)).
+
+## Kickoff e qualidade antes do push
+
+- **Kickoff:** use [`docs/PROJECT_KICKOFF.md`](docs/PROJECT_KICKOFF.md) para fazer as perguntas pertinentes antes de propor e registrar respostas, premissas e perguntas em aberto.
+- **Verificação unificada:** `node scripts/verify.mjs` roda OpenSpec (`validate --all --strict`), os testes do projeto e a checagem de `.env` rastreado; o hook `pre-push` executa o mesmo comando e o job `verify` da CI repete o portão (ADR-0002).
+- **Hooks locais:** `pre-commit` (higiene e segurança), `pre-push` (`verify.mjs`) e `commit-msg` (Conventional Commits) são instalados com `pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`.
+- **Testes do projeto:** detectados automaticamente em `package.json`, pytest, Go, Rust e .NET; stacks próprias ou comandos extras usam `verify.config.json` (`testCommands`, `allowNoTests`). Detalhes em [`docs/TESTING.md`](docs/TESTING.md).
+- **Testes do template:** `npm test` executa os testes de `scripts/verify.mjs` e `scripts/check-commit-msg.mjs` com `node:test`.
 
 ## Estrutura do projeto
 
@@ -126,28 +147,33 @@ Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](
 ├── CODE_OF_CONDUCT.md        # código de conduta
 ├── SECURITY.md               # política de segurança e divulgação de vulnerabilidades
 ├── LICENSE                   # MIT (ajuste conforme a necessidade do projeto)
+├── package.json              # testes dos scripts do padrão (node:test) e atalho verify
 ├── .editorconfig             # estilo de formatação universal
 ├── .gitignore / .gitattributes
 ├── .env.example              # modelo de variáveis de ambiente (nunca commite .env)
-├── .pre-commit-config.yaml   # hooks locais de higiene e segurança
-├── .github/                  # CI, templates de issue/PR, CODEOWNERS, Dependabot
-├── docs/                     # padrões, testes, arquitetura, revisão, releases, ADRs
-│   └── diagrams/             # diagramas Archify (JSON fonte + HTML)
+├── .pre-commit-config.yaml   # hooks pre-commit, pre-push e commit-msg
+├── .github/                  # CI (hygiene, openspec, verify), segurança, templates, CODEOWNERS, Dependabot
+├── docs/                     # padrões, testes, arquitetura, revisão, kickoff, releases, ADRs
+│   └── diagrams/             # diagramas e página da stack em Archify (fonte + HTML)
 ├── scripts/
-│   └── adopt-standard.ps1    # aplica este padrão a projetos existentes (sem sobrescrever)
+│   ├── adopt-standard.ps1    # aplica este padrão a projetos existentes (sem sobrescrever)
+│   ├── verify.mjs            # verificação unificada antes do push e na CI
+│   ├── check-commit-msg.mjs  # validação de Conventional Commits
+│   └── tests/                # testes dos scripts (node:test)
 ├── openspec/                 # specs, mudanças e configuração do OpenSpec
 └── .agents/skills/           # skills do OpenSpec (também linkadas às ferramentas)
 ```
 
 ## Boas práticas adotadas
 
-- **Especificar antes de codar**: toda mudança não trivial passa por `openspec/`.
-- **Commits convencionais** e histórico legível (`CONTRIBUTING.md`).
+- **Especificar antes de codar**: toda mudança não trivial passa por `openspec/`; projetos começam com perguntas de kickoff e premissas explícitas (`docs/PROJECT_KICKOFF.md`).
+- **Commits convencionais** e histórico legível, validados localmente pelo hook `commit-msg` (`CONTRIBUTING.md`).
 - **Padrões de código documentados** e editor configurado (`.editorconfig`, `docs/STANDARDS.md`).
 - **Testes automatizados** em pirâmide e critérios de aceitação verificáveis (`docs/TESTING.md`).
+- **Testes antes do push**: `scripts/verify.mjs` no hook `pre-push` e no job `verify` da CI, com o mesmo gate local e remoto.
 - **Segurança por padrão**: nunca commitar segredos, validar entradas, revisar dependências (`SECURITY.md`, `.pre-commit-config.yaml`, `.github/workflows/security.yml`).
 - **Decisões registradas** em ADRs (`docs/adr/`).
-- **Documentação visual com Archify**: diagramas validados em HTML, versionados com o JSON fonte em `docs/diagrams/`.
+- **Documentação visual com Archify**: diagramas e página explicativa da stack validados em HTML, versionados com o fonte em `docs/diagrams/`.
 - **CI obrigatória** em PRs antes de merge (`.github/workflows/ci.yml`).
 
 Consulte `docs/STANDARDS.md` para o guia completo e `CONTRIBUTING.md` para o fluxo de contribuição.
