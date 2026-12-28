@@ -36,6 +36,15 @@ export function loadVerifyConfig(root) {
     }
   }
 
+  if (parsed.guardrailCommands !== undefined) {
+    const valid =
+      Array.isArray(parsed.guardrailCommands) &&
+      parsed.guardrailCommands.every((command) => typeof command === 'string' && command.trim() !== '');
+    if (!valid) {
+      throw new Error('verify.config.json: "guardrailCommands" deve ser uma lista de comandos não vazios.');
+    }
+  }
+
   if (parsed.allowNoTests !== undefined && typeof parsed.allowNoTests !== 'boolean') {
     throw new Error('verify.config.json: "allowNoTests" deve ser booleano.');
   }
@@ -268,6 +277,28 @@ export function runVerification(options = {}) {
         }
       }
     }
+
+    const guardrailCommands = Array.isArray(config.guardrailCommands) ? config.guardrailCommands : [];
+    if (guardrailCommands.length === 0) {
+      add(
+        'Guardrails',
+        'skipped',
+        'Nenhum comando de guardrail configurado (use "guardrailCommands" em verify.config.json).',
+      );
+    } else {
+      for (const rawCommand of guardrailCommands) {
+        const command = rawCommand.trim();
+        const name = `Guardrails — config: ${command}`;
+        const result = runner({ command, shell: true, cwd: root, env, stdio: 'inherit' });
+        if (result.error) {
+          add(name, 'failed', result.error.message);
+        } else if (result.status !== 0) {
+          add(name, 'failed', `"${command}" terminou com código ${result.status ?? result.signal}.`);
+        } else {
+          add(name, 'passed', command);
+        }
+      }
+    }
   }
 
   const envCheck = checkTrackedEnv(root, env, runner);
@@ -282,7 +313,9 @@ export function runVerification(options = {}) {
 
 function printUsage() {
   console.log('Uso: node scripts/verify.mjs [--root <diretório>] [--allow-no-tests]');
-  console.log('Executa OpenSpec (se openspec/ existir), testes configurados/detectados e checagem de .env rastreado.');
+  console.log(
+    'Executa OpenSpec (se openspec/ existir), testes configurados/detectados, guardrails configurados e checagem de .env rastreado.',
+  );
 }
 
 export function main(argv = process.argv.slice(2), env = process.env) {

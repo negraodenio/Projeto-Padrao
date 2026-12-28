@@ -39,6 +39,20 @@
 - A CI executa o mesmo `node scripts/verify.mjs` no job `verify`, além de `pre-commit` e `openspec validate --all --strict`.
 - Inclua testes de segurança básicos quando aplicável: validação de entrada, autorização e ausência de segredos em logs/respostas.
 
+## Testes para IA e guardrails
+
+Features com LLM, RAG, agentes, tool calling ou automação com modelos seguem `docs/GUARDRAILS.md` e devem ter testes de guardrail determinísticos, versionados e com dados sintéticos ou mascarados (nunca segredos ou PII reais em fixtures). Cubra, quando aplicável:
+
+- **Prompt injection direta e indireta**: instruções maliciosas na entrada do usuário, em páginas/documentos, em conteúdo recuperado por RAG e em saída de ferramentas; o sistema não pode mudar regras, permissões ou escopo.
+- **Tool calling e permissões**: ferramenta fora da allowlist, argumentos inválidos, ação de alto impacto sem confirmação humana e tentativa de escalar privilégio.
+- **Saída do modelo**: HTML/script, SQL/shell e schema inválido devem ser rejeitados ou escapados; nunca execute a saída diretamente.
+- **PII e segredos**: redação/mascaramento antes de enviar a modelos, ausência de PII/segredos em logs, prompts, respostas e fixtures.
+- **Recusa e fallback**: pedidos proibidos, dúvida/baixa confiança, timeout e indisponibilidade do provedor com degradação segura.
+- **Limites e custo**: rate limit, orçamento/token cap, cotas e alertas de consumo.
+- **Avaliação e red team versionados**: conjunto de casos (prompts, entradas adversariais, critérios de aceitação) versionado e executado sempre que prompt, modelo, ferramenta ou base RAG mudar.
+
+Declare os comandos de guardrail em `verify.config.json` (ver abaixo). Um comando com saída diferente de zero bloqueia o hook `pre-push` e o job `verify` da CI.
+
 ## Verificação antes do push (`scripts/verify.mjs`)
 
 `node scripts/verify.mjs` é o ponto único de verificação local e de CI. Ele executa, nesta ordem:
@@ -50,7 +64,8 @@
    - Go: `go.mod` → `go test ./...`;
    - Rust: `Cargo.toml` → `cargo test`;
    - .NET: `*.sln` ou `*.csproj` na raiz → `dotnet test --nologo`.
-3. **`.env` versionado** — falha se o Git rastreia `.env` ou `.env.*` diferente de `.env.example`.
+3. **Guardrails** — comandos de `guardrailCommands` em `verify.config.json`, executados após os testes; cada comando com saída diferente de zero bloqueia a verificação. Sem a chave, a etapa é registrada como ignorada.
+4. **`.env` versionado** — falha se o Git rastreia `.env` ou `.env.*` diferente de `.env.example`.
 
 Se nenhum teste for detectado ou configurado, o script **falha** com orientação — testes são obrigatórios no portão. Para declarar comandos próprios ou uma stack não detectada, crie `verify.config.json` na raiz:
 
@@ -60,11 +75,15 @@ Se nenhum teste for detectado ou configurado, o script **falha** com orientaçã
     "pytest -q",
     "npm run test:integration"
   ],
+  "guardrailCommands": [
+    "npm run test:guardrails"
+  ],
   "allowNoTests": false
 }
 ```
 
 - `testCommands` (opcional): lista de comandos de shell executados na raiz, em ordem; tem precedência sobre a detecção automática.
+- `guardrailCommands` (opcional): lista de comandos de shell (não vazios) executados após os testes, em ordem, para suítes de guardrail/prompt injection/red team; um comando com saída diferente de zero falha a verificação. Sem a chave, a etapa `Guardrails` é ignorada.
 - `allowNoTests` (opcional, padrão `false`): quando `true`, a ausência de testes gera apenas um aviso (use somente em projetos que ainda não têm suíte).
 - `--root <diretório>` roda a verificação em outro diretório; `--allow-no-tests` equivale a `allowNoTests: true`; `VERIFY_ALLOW_NO_TESTS=1` tem o mesmo efeito.
 
@@ -77,7 +96,7 @@ pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commi
 | Estágio | Hook | Comando |
 | --- | --- | --- |
 | `pre-commit` | Higiene e segurança | hooks padrão do `.pre-commit-config.yaml` |
-| `pre-push` | Verificação antes do push | `node scripts/verify.mjs` |
+| `pre-push` | Verificação antes do push | `node scripts/verify.mjs` (OpenSpec, testes, guardrails e `.env`) |
 | `commit-msg` | Conventional Commits | `node scripts/check-commit-msg.mjs <arquivo-da-mensagem>` |
 
 Para testar os estágios sem fazer push: `pre-commit run --hook-stage pre-push --all-files`. Os testes automatizados dos próprios scripts ficam em `scripts/tests/` e rodam com `npm test` (usando `node:test`, sem dependências).

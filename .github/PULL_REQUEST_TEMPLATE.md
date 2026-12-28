@@ -19,7 +19,7 @@
 
 - [ ] Testes automatizados passaram
 - [ ] Lint/format passaram
-- [ ] `openspec validate --all --strict`
+- [ ] `node scripts/verify.mjs` (OpenSpec, testes, guardrails e `.env`)
 - [ ] Verificação manual (descreva)
 
 ## Checklist
@@ -29,5 +29,6 @@
 - [ ] Documentação e `.env.example` atualizados, se necessário
 - [ ] ADR criado, se houve decisão arquitetural
 - [ ] Sem segredos, tokens ou dados pessoais no diff
+- [ ] Mudanças com IA/agentes: guardrails de `docs/GUARDRAILS.md` aplicados (prompt injection, tool calling, PII, auditoria) e `guardrailCommands` passando
 - [ ] Commits seguem Conventional Commits
 - [ ] `docs/REVIEW_CHECKLIST.md` revisado

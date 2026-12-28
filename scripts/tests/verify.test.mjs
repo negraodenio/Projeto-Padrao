@@ -101,6 +101,14 @@ test('rejeita verify.config.json inválido', () => {
     writeFileSync(path.join(dir, 'verify.config.json'), JSON.stringify({ allowNoTests: 'sim' }));
     assert.throws(() => loadVerifyConfig(dir), /allowNoTests/);
   });
+  withTempDir((dir) => {
+    writeFileSync(path.join(dir, 'verify.config.json'), JSON.stringify({ guardrailCommands: 'npm test' }));
+    assert.throws(() => loadVerifyConfig(dir), /guardrailCommands/);
+  });
+  withTempDir((dir) => {
+    writeFileSync(path.join(dir, 'verify.config.json'), JSON.stringify({ guardrailCommands: [''] }));
+    assert.throws(() => loadVerifyConfig(dir), /guardrailCommands/);
+  });
 });
 
 test('CLI passa quando os testes passam', () => {
@@ -125,6 +133,64 @@ test('CLI falha quando um teste falha', () => {
     const result = runCli(dir);
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stdout, /FALHA\] Testes — Node \(npm test\)/);
+  });
+});
+
+test('CLI ignora guardrails quando guardrailCommands não está configurado', () => {
+  withTempDir((dir) => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ scripts: { test: 'node -e "process.exit(0)"' } }),
+    );
+    const result = runCli(dir);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /\[aviso\] Guardrails — Nenhum comando de guardrail configurado/);
+  });
+});
+
+test('CLI passa quando guardrailCommands passam', () => {
+  withTempDir((dir) => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ scripts: { test: 'node -e "process.exit(0)"' } }),
+    );
+    writeFileSync(
+      path.join(dir, 'verify.config.json'),
+      JSON.stringify({ guardrailCommands: ['node -e "process.exit(0)"'] }),
+    );
+    const result = runCli(dir);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /\[ok\] Guardrails — config: node -e "process\.exit\(0\)"/);
+  });
+});
+
+test('CLI falha quando um comando de guardrail falha', () => {
+  withTempDir((dir) => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ scripts: { test: 'node -e "process.exit(0)"' } }),
+    );
+    writeFileSync(
+      path.join(dir, 'verify.config.json'),
+      JSON.stringify({ guardrailCommands: ['node -e "process.exit(1)"'] }),
+    );
+    const result = runCli(dir);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /\[FALHA\] Guardrails — config: node -e "process\.exit\(1\)"/);
+    assert.match(result.stdout, /1 falha\(s\)/);
+  });
+});
+
+test('CLI falha quando guardrailCommands tem formato inválido', () => {
+  withTempDir((dir) => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ scripts: { test: 'node -e "process.exit(0)"' } }),
+    );
+    writeFileSync(path.join(dir, 'verify.config.json'), JSON.stringify({ guardrailCommands: [42] }));
+    const result = runCli(dir);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /guardrailCommands/);
   });
 });
 

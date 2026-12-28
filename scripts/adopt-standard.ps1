@@ -61,6 +61,7 @@ $standardFiles = @(
   'docs/ARCHITECTURE.md',
   'docs/REVIEW_CHECKLIST.md',
   'docs/PROJECT_KICKOFF.md',
+  'docs/GUARDRAILS.md',
   'docs/RELEASING.md',
   'docs/CHANGELOG.md',
   'docs/diagrams/README.md',

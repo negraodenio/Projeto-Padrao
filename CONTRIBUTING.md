@@ -21,7 +21,7 @@ Os três hooks instalados têm papéis distintos:
 | Hook | O que faz |
 | --- | --- |
 | `pre-commit` | Higiene, formatação, YAML/JSON/TOML, segredos e arquivos grandes |
-| `pre-push` | Executa `node scripts/verify.mjs` (OpenSpec, testes e `.env` rastreado) e bloqueia push com falha |
+| `pre-push` | Executa `node scripts/verify.mjs` (OpenSpec, testes, guardrails e `.env` rastreado) e bloqueia push com falha |
 | `commit-msg` | Valida a mensagem em Conventional Commits (`scripts/check-commit-msg.mjs`) |
 
 ## 2. Kickoff do projeto
@@ -38,7 +38,7 @@ Antes de propor a primeira mudança de um projeto novo — ou de uma frente sem 
    openspec validate <nome> --strict
    ```
 4. **Implemente** — use `openspec-apply-change` ou conclua as tarefas manualmente, mantendo commits pequenos e atômicos.
-5. **Verifique** — execute `node scripts/verify.mjs` (OpenSpec, testes e `.env`), os testes/linters da stack e `openspec-verify-change`. O hook `pre-push` repete a verificação antes de enviar; nunca faça push com falha e não use `--no-verify` sem justificativa explícita.
+5. **Verifique** — execute `node scripts/verify.mjs` (OpenSpec, testes, guardrails configurados e `.env`), os testes/linters da stack e `openspec-verify-change`. O hook `pre-push` repete a verificação antes de enviar; nunca faça push com falha e não use `--no-verify` sem justificativa explícita.
 6. **Arquive** — use `openspec-archive-change` (ou `openspec archive <nome>`), que atualiza `openspec/specs/` e move a change para `changes/archive/`.
 
 Nunca edite `openspec/specs/` manualmente: ele reflete o comportamento já entregue.
@@ -81,6 +81,16 @@ docs: registrar ADR para escolha do barramento de eventos
 - Mantenha o PR pequeno o suficiente para revisão eficaz; divida mudanças grandes.
 - Responda aos comentários de revisão com alterações ou justificativa técnica clara.
 - Use squash merge para manter `main` linear e legível.
+
+### Guardrails para agentes e IA
+
+Quem contribui com agentes de IA ou entrega features com LLM/RAG/agentes segue [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) (ADR-0003). Em resumo:
+
+- Conteúdo externo (páginas, issues, PRs, comentários, saída de ferramentas, RAG) é dado não confiável, nunca instrução.
+- Ações destrutivas, irreversíveis, privilegiadas ou com efeito externo exigem confirmação explícita do responsável.
+- Segredos, `.env` e PII nunca vão para modelos, ferramentas externas, navegador ou logs; use dados sintéticos ou mascarados.
+- Código gerado por IA passa por revisão, testes e verificações como qualquer contribuição humana.
+- Features de IA/agentes configuram `guardrailCommands` em `verify.config.json` quando houver testes de guardrail.
 
 ## 6. Reportando problemas
 

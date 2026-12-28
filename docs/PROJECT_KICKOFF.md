@@ -71,6 +71,18 @@ Antes de criar a primeira proposta OpenSpec de um projeto novo — ou de uma fre
 - Existem dependências externas, prazos ou aprovações pendentes?
 - Que perguntas ainda estão em aberto?
 
+### 9. IA, agentes e guardrails
+
+Obrigatória quando o projeto usar LLM, RAG, agentes, tool calling ou automação com modelos; caso contrário, registre explicitamente "não se aplica".
+
+- Onde e como o projeto usa LLM, RAG, agentes ou automação com modelos? Qual provedor e quais ferramentas?
+- Quais dados (incluindo PII) são enviados a modelos ou ferramentas externas? Como são classificados, minimizados, retidos e descartados (LGPD, GDPR, EU AI Act)?
+- Quais ações o modelo/agente pode executar? Quais são de alto impacto e exigem revisão humana ou confirmação?
+- Como são tratados conteúdo externo (web, documentos, RAG, saída de ferramentas) e prompt injection direta e indireta?
+- Quais guardrails de `docs/GUARDRAILS.md` se aplicam? Quais testes de guardrail (injection, tool calling, saída de modelo, PII/segredos, recusa/fallback, limites, red team) serão executados via `guardrailCommands`?
+- Quem revisa prompts, modelos, mudanças de guardrail e decisões sensíveis? Qual é a trilha de auditoria, a política de retenção e o canal de contestação?
+- Quais limites de uso/custo, timeout, fallback e monitoramento serão definidos?
+
 ## Modelo de respostas
 
 Copie o modelo para `docs/` (por exemplo, `docs/PROJECT_BRIEF.md`) ou registre as respostas diretamente na primeira proposal OpenSpec:
@@ -101,6 +113,12 @@ Copie o modelo para `docs/` (por exemplo, `docs/PROJECT_BRIEF.md`) ou registre a
 ## Operação e entrega
 ...
 
+## IA, agentes e guardrails
+- Uso de LLM/RAG/agentes (ou "não se aplica"): ...
+- Dados/PII e privacidade: ...
+- Guardrails e testes de guardrail (`guardrailCommands`): ...
+- Revisão humana, auditoria e limites: ...
+
 ## Premissas
 - ...
 
@@ -113,6 +131,7 @@ Copie o modelo para `docs/` (por exemplo, `docs/PROJECT_BRIEF.md`) ou registre a
 - [ ] Renomear o projeto (README, `package.json`, metadados) e ajustar licença e autoria.
 - [ ] Responder às perguntas pertinentes e registrar o brief em `docs/` ou na primeira proposal.
 - [ ] Definir a stack e os comandos de teste; criar `verify.config.json` se a detecção automática não cobrir o projeto.
+- [ ] Se o projeto usar IA/agentes: responder às perguntas de IA/guardrails, seguir `docs/GUARDRAILS.md` e configurar `guardrailCommands` em `verify.config.json`.
 - [ ] Instalar as ferramentas globais: OpenSpec, Node.js LTS, Archify e Python + `pre-commit`.
 - [ ] Instalar os hooks locais: `pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`.
 - [ ] Rodar `node scripts/verify.mjs` antes do primeiro push.

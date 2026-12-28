@@ -9,6 +9,7 @@ Uma mudança só é considerada concluída quando:
 - [ ] O código segue `docs/STANDARDS.md` e `.editorconfig`.
 - [ ] Testes cobrem os critérios de aceitação e passam localmente e na CI.
 - [ ] `node scripts/verify.mjs` passa antes do push (hook `pre-push`); `openspec validate --all --strict` passa.
+- [ ] Mudanças com IA/agentes: guardrails de `docs/GUARDRAILS.md` aplicados e testes de guardrail (`guardrailCommands`) passando.
 - [ ] Documentação afetada (README, docs, `.env.example`) foi atualizada.
 - [ ] Diagramas e páginas explicativas afetados foram gerados ou atualizados com Archify em `docs/diagrams/` (fonte + HTML) e referenciados na documentação.
 - [ ] ADR foi criado quando houve decisão arquitetural relevante.
@@ -36,7 +37,8 @@ Uma mudança só é considerada concluída quando:
 - [ ] Nenhum segredo em código, logs, mensagens de erro ou fixtures.
 - [ ] Nenhum arquivo de `.archify/` (sessões/ledgers locais) no diff; diagramas versionados apenas em `docs/diagrams/`.
 - [ ] Permissões de CI e de acesso são mínimas.
-- [ ] Para sistemas de IA: prompt injection, tool calling, PII, trilha de auditoria e avaliação foram verificados (ver `SECURITY.md`).
+- [ ] Agentes no repositório: conteúdo externo tratado como dado não confiável, confirmação antes de ações sensíveis, sem segredos/PII em ferramentas externas e código de IA revisado (ver `docs/GUARDRAILS.md`).
+- [ ] Para sistemas de IA: prompt injection direta/indireta, tool calling com menor privilégio, saída de modelo não confiável, PII/segredos, trilha de auditoria, limites/fallback, human-in-the-loop e avaliação/red team verificados (ver `docs/GUARDRAILS.md` e `SECURITY.md`).
 
 **Testes e operação**
 - [ ] Testes determinísticos, legíveis e focados em comportamento.

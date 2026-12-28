@@ -55,7 +55,10 @@ Evite abreviações obscuras (`usr`, `calcTmp`) e nomes genéricos (`data`, `inf
 - Segredos apenas via variáveis de ambiente ou secret manager; nunca em código, logs ou mensagens de erro.
 - Criptografia: use bibliotecas padrão e bem mantidas, nunca algoritmos próprios.
 - Minimize dados coletados e registrados; respeite LGPD/GDPR quando aplicável.
-- Veja `SECURITY.md` para reporte e política.
+- Em features de IA (LLM, RAG, agentes): trate entrada de usuário, conteúdo recuperado, saída de ferramentas e saída do modelo como **não confiáveis**; valide schema, faça escape e nunca execute HTML, SQL, shell ou comandos diretamente a partir da saída do modelo.
+- Autorização e limites ficam no código, não no system prompt: use menor privilégio por ferramenta, allowlist e confirmação humana para ações de alto impacto.
+- Nunca coloque segredos, tokens ou PII em prompts, logs, fixtures ou chamadas a modelos/ferramentas externas sem proteção; prefira dados sintéticos ou mascarados.
+- Veja `SECURITY.md` para reporte e política e `docs/GUARDRAILS.md` para a política completa de guardrails.
 
 ## Documentação
 
@@ -68,6 +71,7 @@ Evite abreviações obscuras (`usr`, `calcTmp`) e nomes genéricos (`data`, `inf
 ## Qualidade, commits e entrega
 
 - Todo projeto deve declarar seus comandos de teste (detectados automaticamente ou em `verify.config.json`) e executar `node scripts/verify.mjs` antes do push; o hook `pre-push` repete a verificação.
+- Features de IA/agentes com testes de guardrail declaram `guardrailCommands` em `verify.config.json`; a falha de um guardrail bloqueia o push e a CI.
 - Commits seguem Conventional Commits e são validados pelo hook `commit-msg`; não use `--no-verify` sem justificativa explícita.
 - Antes de iniciar um projeto ou frente nova, faça as perguntas de `docs/PROJECT_KICKOFF.md` e registre premissas e perguntas em aberto.
 

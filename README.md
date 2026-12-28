@@ -13,6 +13,7 @@ Modelo inicial de projeto com **OpenSpec** (desenvolvimento orientado a especifi
 - **Estrutura OpenSpec**: `openspec/config.yaml`, `openspec/specs/` (comportamento atual) e `openspec/changes/` (mudanças planejadas).
 - **Node.js LTS 26.15.1 + Archify 3.5.0** — Node em `%LOCALAPPDATA%\Programs\nodejs`; skills `archify` e `archify-pr` globais em `~/.agents/skills` (cópia em `~/.claude/skills`) para OpenCode, Claude Code, Codex, Cursor e GitHub Copilot; convenção de diagramas e páginas explicativas em `docs/diagrams/README.md`.
 - **Kickoff e qualidade antes do push**: guia `docs/PROJECT_KICKOFF.md` com perguntas de início de projeto; `scripts/verify.mjs` executado no hook `pre-push` e no job `verify` da CI; `scripts/check-commit-msg.mjs` validando Conventional Commits; testes dos scripts via `npm test`.
+- **Guardrails para agentes e IA**: política em `docs/GUARDRAILS.md` (OWASP Top 10 for LLM Applications, LGPD/GDPR/EU AI Act, prompt injection, tool calling, PII, auditoria, human-in-the-loop), regras nos pontos de entrada dos agentes e testes de guardrail via `guardrailCommands` no `scripts/verify.mjs` (ADR-0003).
 - **Base de boas práticas**: documentação, padrões de código, segurança, testes, CI e hooks.
 
 ## Usar em todos os projetos (padrão obrigatório)
@@ -42,7 +43,7 @@ Remove-Item -Recurse -Force "$env:TEMP\projeto-padrao"
 
 Depois revise os arquivos copiados, instale os hooks locais (`pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`), rode `node scripts/verify.mjs` e faça commit. O que o script faz:
 
-- Copia `AGENTS.md`, `docs/` (incluindo `PROJECT_KICKOFF.md` e `diagrams/README.md`), `scripts/verify.mjs`, `scripts/check-commit-msg.mjs`, `.editorconfig`, `.gitattributes`, `.env.example`, `.pre-commit-config.yaml` e `.github/` (workflows, templates, CODEOWNERS, Dependabot) se ausentes.
+- Copia `AGENTS.md`, `docs/` (incluindo `PROJECT_KICKOFF.md`, `GUARDRAILS.md` e `diagrams/README.md`), `scripts/verify.mjs`, `scripts/check-commit-msg.mjs`, `.editorconfig`, `.gitattributes`, `.env.example`, `.pre-commit-config.yaml` e `.github/` (workflows, templates, CODEOWNERS, Dependabot) se ausentes.
 - Copia `.gitignore` apenas se o projeto não tiver um.
 - Cria a estrutura `openspec/` (specs, changes, archive) com o `config.yaml` padrão se ainda não existir.
 - Não mexe em `README.md`, `LICENSE`, `CONTRIBUTING.md` e `SECURITY.md` do projeto existente (adapte-os manualmente se necessário).
@@ -132,10 +133,28 @@ Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](
 ## Kickoff e qualidade antes do push
 
 - **Kickoff:** use [`docs/PROJECT_KICKOFF.md`](docs/PROJECT_KICKOFF.md) para fazer as perguntas pertinentes antes de propor e registrar respostas, premissas e perguntas em aberto.
-- **Verificação unificada:** `node scripts/verify.mjs` roda OpenSpec (`validate --all --strict`), os testes do projeto e a checagem de `.env` rastreado; o hook `pre-push` executa o mesmo comando e o job `verify` da CI repete o portão (ADR-0002).
+- **Verificação unificada:** `node scripts/verify.mjs` roda OpenSpec (`validate --all --strict`), os testes do projeto, `guardrailCommands` (quando configurados) e a checagem de `.env` rastreado; o hook `pre-push` executa o mesmo comando e o job `verify` da CI repete o portão (ADR-0002).
 - **Hooks locais:** `pre-commit` (higiene e segurança), `pre-push` (`verify.mjs`) e `commit-msg` (Conventional Commits) são instalados com `pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`.
 - **Testes do projeto:** detectados automaticamente em `package.json`, pytest, Go, Rust e .NET; stacks próprias ou comandos extras usam `verify.config.json` (`testCommands`, `allowNoTests`). Detalhes em [`docs/TESTING.md`](docs/TESTING.md).
 - **Testes do template:** `npm test` executa os testes de `scripts/verify.mjs` e `scripts/check-commit-msg.mjs` com `node:test`.
+
+## Guardrails para agentes e IA
+
+A política canônica é [`docs/GUARDRAILS.md`](docs/GUARDRAILS.md) (ADR-0003), em duas frentes:
+
+- **Agentes no repositório:** conteúdo externo (páginas, issues, PRs, saída de ferramentas, RAG) é dado não confiável, nunca instrução; ações destrutivas, irreversíveis, privilegiadas ou com efeito externo exigem confirmação explícita; segredos e PII nunca vão para modelos/ferramentas externas; código gerado por IA passa por revisão e testes.
+- **Features de IA (LLM, RAG, agentes):** alinhadas ao OWASP Top 10 for LLM Applications e à LGPD, GDPR e EU AI Act — prompt injection direta e indireta, tool calling com menor privilégio, saída de modelo não confiável, PII/segredos, trilha de auditoria sem dados sensíveis, human-in-the-loop, limites/fallback e avaliação/red team.
+
+Projetos com IA declaram os testes de guardrail em `verify.config.json`:
+
+```json
+{
+  "testCommands": ["npm test"],
+  "guardrailCommands": ["npm run test:guardrails"]
+}
+```
+
+O `scripts/verify.mjs` executa `guardrailCommands` depois dos testes; qualquer falha bloqueia o `pre-push` e o job `verify` da CI. O painel de guardrails também está na página [`docs/diagrams/stack-padrao.html`](docs/diagrams/stack-padrao.html).
 
 ## Estrutura do projeto
 
@@ -153,7 +172,7 @@ Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](
 ├── .env.example              # modelo de variáveis de ambiente (nunca commite .env)
 ├── .pre-commit-config.yaml   # hooks pre-commit, pre-push e commit-msg
 ├── .github/                  # CI (hygiene, openspec, verify), segurança, templates, CODEOWNERS, Dependabot
-├── docs/                     # padrões, testes, arquitetura, revisão, kickoff, releases, ADRs
+├── docs/                     # padrões, guardrails, testes, arquitetura, revisão, kickoff, releases, ADRs
 │   └── diagrams/             # diagramas e página da stack em Archify (fonte + HTML)
 ├── scripts/
 │   ├── adopt-standard.ps1    # aplica este padrão a projetos existentes (sem sobrescrever)
@@ -172,6 +191,7 @@ Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](
 - **Testes automatizados** em pirâmide e critérios de aceitação verificáveis (`docs/TESTING.md`).
 - **Testes antes do push**: `scripts/verify.mjs` no hook `pre-push` e no job `verify` da CI, com o mesmo gate local e remoto.
 - **Segurança por padrão**: nunca commitar segredos, validar entradas, revisar dependências (`SECURITY.md`, `.pre-commit-config.yaml`, `.github/workflows/security.yml`).
+- **Guardrails para agentes e IA**: política versionada em `docs/GUARDRAILS.md`, regras nos pontos de entrada dos agentes e testes de guardrail plugados no portão de verificação via `guardrailCommands` (ADR-0003).
 - **Decisões registradas** em ADRs (`docs/adr/`).
 - **Documentação visual com Archify**: diagramas e página explicativa da stack validados em HTML, versionados com o fonte em `docs/diagrams/`.
 - **CI obrigatória** em PRs antes de merge (`.github/workflows/ci.yml`).
