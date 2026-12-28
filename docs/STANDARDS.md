@@ -63,6 +63,7 @@ Evite abreviações obscuras (`usr`, `calcTmp`) e nomes genéricos (`data`, `inf
 - README e docs acompanham mudanças de comportamento na mesma PR.
 - Decisões arquiteturais com impacto duradouro são registradas em `docs/adr/`.
 - Especificações de comportamento vivem em `openspec/specs/` e são atualizadas via `openspec-archive-change`.
+- Diagramas de arquitetura, fluxos e modelos são produzidos com **Archify** (skill `archify`) e versionados em `docs/diagrams/` como JSON fonte + HTML validado (`meta.locale: "pt-BR"`), referenciados na documentação afetada; Mermaid escrito à mão não é o padrão. Veja `docs/diagrams/README.md` e o ADR-0001.
 
 ## Versionamento e dependências
 

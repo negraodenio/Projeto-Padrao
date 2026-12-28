@@ -11,6 +11,7 @@ Modelo inicial de projeto com **OpenSpec** (desenvolvimento orientado a especifi
 - **OpenSpec CLI 2.4.2** (`openspec --version`) — instalado em `%LOCALAPPDATA%\Programs\openspec` e adicionado ao PATH do usuário.
 - **Integrações com todas as ferramentas de IA suportadas** (`openspec init --tools all --scope project`): 7 skills em `.agents/skills/` e links/cópias nas pastas de cada ferramenta (`.claude/`, `.codex/`, `.cursor/`, `.github/`, `opencode` etc.).
 - **Estrutura OpenSpec**: `openspec/config.yaml`, `openspec/specs/` (comportamento atual) e `openspec/changes/` (mudanças planejadas).
+- **Node.js LTS 26.15.1 + Archify 3.5.0** — Node em `%LOCALAPPDATA%\Programs\nodejs`; skills `archify` e `archify-pr` globais em `~/.agents/skills` (cópia em `~/.claude/skills`) para OpenCode, Claude Code, Codex, Cursor e GitHub Copilot; convenção de diagramas em `docs/diagrams/README.md`.
 - **Base de boas práticas**: documentação, padrões de código, segurança, testes, CI e hooks.
 
 ## Usar em todos os projetos (padrão obrigatório)
@@ -18,7 +19,8 @@ Modelo inicial de projeto com **OpenSpec** (desenvolvimento orientado a especifi
 Este repositório é o **padrão oficial** para todos os projetos do `@negraodenio`. A configuração global da máquina já aplica parte do padrão automaticamente:
 
 - **OpenSpec CLI** no PATH + **skills globais** em `~/.agents/skills` (OpenCode, Claude Code, Codex, Cursor, Copilot e Gemini).
-- **Regra global do OpenCode** em `~/.config/opencode/AGENTS.md`: toda sessão, em qualquer projeto, segue este padrão (fluxo OpenSpec obrigatório, segurança, testes, Conventional Commits etc.).
+- **Archify global** (Node.js LTS + skills `archify` e `archify-pr` em `~/.agents/skills` e `~/.claude/skills`): documentação visual e diagramas em todos os projetos.
+- **Regra global do OpenCode** em `~/.config/opencode/AGENTS.md`: toda sessão, em qualquer projeto, segue este padrão (fluxo OpenSpec obrigatório, documentação visual com Archify, segurança, testes, Conventional Commits etc.).
 
 ### Projeto novo
 
@@ -49,6 +51,12 @@ As skills globais cobrem as principais ferramentas. Para adicionar outra ferrame
 
 ```powershell
 openspec init --scope global --tools <id>   # ids: openspec init --help
+```
+
+Para instalar ou atualizar o Archify globalmente nos cinco agentes do padrão (requer Node.js 18+):
+
+```powershell
+npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent cursor --agent codex --agent claude-code --agent opencode --agent github-copilot --global --copy --yes
 ```
 
 ## Começando
@@ -91,6 +99,23 @@ openspec update            # atualiza CLI e skills (execute fora e dentro do pro
 
 Regras de redação dos artefatos ficam em `openspec/config.yaml`; consulte `.agents/skills/openspec/references/project-config.md` antes de alterá-las.
 
+## Documentação visual com Archify
+
+Diagramas de arquitetura, workflow, sequência, data flow, ciclo de vida, ERD, classes, árvore, timeline e waterfall são produzidos com a skill **Archify** (`archify`), nunca com Mermaid escrito à mão (ADR-0001). Os artefatos ficam em `docs/diagrams/` como **JSON fonte + HTML autocontido** e são referenciados na documentação afetada; `.archify/` (sessões/ledgers locais) nunca é versionado.
+
+```text
+Use a skill archify para gerar o diagrama de arquitetura do sistema em docs/diagrams/arquitetura-sistema.html
+e salvar o JSON fonte em docs/diagrams/arquitetura-sistema.architecture.json.
+```
+
+Para diagnóstico de acoplamento, ciclos e hotspots:
+
+```text
+Use archify Code Analysis on this repository: show module coupling, dependency cycles and hotspots.
+```
+
+Convenção completa e comandos de verificação em [`docs/diagrams/README.md`](docs/diagrams/README.md).
+
 ## Estrutura do projeto
 
 ```text
@@ -107,6 +132,7 @@ Regras de redação dos artefatos ficam em `openspec/config.yaml`; consulte `.ag
 ├── .pre-commit-config.yaml   # hooks locais de higiene e segurança
 ├── .github/                  # CI, templates de issue/PR, CODEOWNERS, Dependabot
 ├── docs/                     # padrões, testes, arquitetura, revisão, releases, ADRs
+│   └── diagrams/             # diagramas Archify (JSON fonte + HTML)
 ├── scripts/
 │   └── adopt-standard.ps1    # aplica este padrão a projetos existentes (sem sobrescrever)
 ├── openspec/                 # specs, mudanças e configuração do OpenSpec
@@ -121,6 +147,7 @@ Regras de redação dos artefatos ficam em `openspec/config.yaml`; consulte `.ag
 - **Testes automatizados** em pirâmide e critérios de aceitação verificáveis (`docs/TESTING.md`).
 - **Segurança por padrão**: nunca commitar segredos, validar entradas, revisar dependências (`SECURITY.md`, `.pre-commit-config.yaml`, `.github/workflows/security.yml`).
 - **Decisões registradas** em ADRs (`docs/adr/`).
+- **Documentação visual com Archify**: diagramas validados em HTML, versionados com o JSON fonte em `docs/diagrams/`.
 - **CI obrigatória** em PRs antes de merge (`.github/workflows/ci.yml`).
 
 Consulte `docs/STANDARDS.md` para o guia completo e `CONTRIBUTING.md` para o fluxo de contribuição.

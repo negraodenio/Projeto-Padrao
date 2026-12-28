@@ -82,3 +82,6 @@ packages/*/node_modules/
 
 # --- OpenSpec: mantém specs e changes versionados; ignora apenas rascunhos locais ---
 openspec/.cache/
+
+# --- Archify: sessões e ledgers locais podem conter trechos de código ---
+.archify/

@@ -28,3 +28,12 @@ ADRs são imutáveis após aceitos: para mudar uma decisão, crie um novo ADR qu
 - `docs/adr/` guarda **decisões estruturais de longo prazo** e suas alternativas consideradas.
 
 Quando uma mudança gerar uma decisão duradoura, crie o ADR na mesma change e referencie-o no design.
+
+## Documentação visual com Archify
+
+- Diagramas de arquitetura, workflow, sequência, data flow, ciclo de vida, ERD, classes, árvore, timeline e waterfall são produzidos com a skill **Archify** (`archify`), conforme o ADR-0001.
+- Os artefatos ficam em `docs/diagrams/` como **JSON fonte + HTML autocontido** (`<nome>.<tipo>.json` + `<nome>.html`), com `meta.locale: "pt-BR"`, e são referenciados na documentação afetada.
+- Mermaid escrito à mão não é usado para diagramas de documentação.
+- Para diagnóstico de acoplamento, ciclos e hotspots, use o **Code Analysis** da skill `archify`.
+- `.archify/` (sessões e ledgers locais, que podem conter trechos de código) nunca é versionado.
+- Consulte `docs/diagrams/README.md` para a convenção e os comandos.

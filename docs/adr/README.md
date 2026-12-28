@@ -6,4 +6,8 @@ Registros de decisões arquiteturais com impacto de longo prazo.
 - Status possíveis: `Proposta`, `Aceita`, `Rejeitada`, `Supersedida por ADR-XXXX`.
 - ADRs aceitos não são editados: para revertê-los ou atualizá-los, crie um novo ADR.
 
+## Índice
+
+- [ADR-0001: Archify como padrão para documentação visual e diagramas](0001-archify-para-documentacao.md) — Aceita
+
 Consulte `docs/ARCHITECTURE.md` para os princípios que orientam estas decisões.

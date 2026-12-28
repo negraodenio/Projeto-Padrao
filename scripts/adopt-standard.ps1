@@ -62,6 +62,7 @@ $standardFiles = @(
   'docs/REVIEW_CHECKLIST.md',
   'docs/RELEASING.md',
   'docs/CHANGELOG.md',
+  'docs/diagrams/README.md',
   'docs/adr/README.md',
   'docs/adr/0000-template.md',
   '.editorconfig',

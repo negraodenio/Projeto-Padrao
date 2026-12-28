@@ -6,6 +6,7 @@ context: |
   Escreva artefatos e documentação em português do Brasil; termos técnicos consagrados podem permanecer em inglês.
   Considere segurança (validação de entradas, segredos, menor privilégio), privacidade e testes em toda mudança.
   Decisões arquiteturais duradouras devem ser registradas como ADR em docs/adr/.
+  Diagramas de documentação devem ser produzidos com a skill Archify e versionados em docs/diagrams/ (JSON fonte + HTML, locale pt-BR).
 
 # Regras adicionais por artefato do schema spec-driven.
 rules:

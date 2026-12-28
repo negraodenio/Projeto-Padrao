@@ -12,3 +12,4 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Configuração universal de editor (`.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example`), hooks `pre-commit` e pipelines de CI/segurança.
 - Script `scripts/adopt-standard.ps1` para aplicar o padrão a projetos existentes sem sobrescrever arquivos.
 - Padrão global da máquina: skills OpenSpec em `~/.agents/skills` e regra global do OpenCode em `~/.config/opencode/AGENTS.md`.
+- Archify 3.5.0 adotado como padrão de documentação visual: Node.js LTS 26.15.1, skills globais `archify`/`archify-pr`, convenção em `docs/diagrams/` (JSON fonte + HTML) e ADR-0001.
