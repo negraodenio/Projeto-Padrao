@@ -26,4 +26,4 @@
 ## 4. Validação e entrega
 
 - [x] 4.1 Executar `npm test`, `node scripts/verify.mjs`, `pre-commit run --all-files`, `pre-commit run --hook-stage pre-push` e `openspec validate --all --strict`; confirmar resultados sem falhas.
-- [ ] 4.2 Revisar o diff, commitar com Conventional Commit, fazer push para `origin/main` e confirmar CI e Segurança verdes no GitHub.
+- [x] 4.2 Revisar o diff, commitar com Conventional Commit, fazer push para `origin/main` e confirmar CI e Segurança verdes no GitHub.
